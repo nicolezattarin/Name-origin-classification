@@ -2,64 +2,111 @@
   <img src="assets/cover.png" alt="Cover: name tags connected to different places on a globe" width="100%" />
 </p>
 
-# Name origin classification
-A basic bidirectional LSTM model for name origin classification based on NGrams
+# Name Origin Classification
+
+This project predicts the origin of a person's name from its spelling. A bidirectional LSTM reads the name as a sequence of character n-grams and assigns it to one of 13 classes.
+
+| Model | Accuracy on the test set |
+| --- | --- |
+| Single characters (N = 1) | 0.72 |
+| Bigrams (N = 2) | 0.72 |
+
+## Usage
+
+```bash
+git clone https://github.com/nicolezattarin/Name-origin-classification.git
+cd Name-origin-classification/src
+```
+
+**1. Prepare the n-grams**, here with N = 2:
+
+```bash
+python preprocessing.py --ngrams 2
+```
+
+**2. Train the model:**
+
+```bash
+python train.py --ngram 2 --epochs 10
+```
+
+If `data/ngrams_2` already contains a trained model, training continues from it.
+
+**3. Evaluate it:**
+
+```bash
+python train.py --ngram 2 --test
+```
+
+Run `python train.py -h` for the other options, such as the learning rate, batch size and size of the hidden layer.
 
 ## Data
-The data were originally collected by a team led by Steven Skiena as part of the project to build a classifier for race and ethnicity based on names. The team scraped Wikipedia to produce a novel database of over 140k name/race associations. For details of how the data was collected, see Name-ethnicity classification from open sources (reference below).
 
-If you use the data, please cite the following paper:
+The dataset contains more than 140,000 names with a label for their origin. It was collected from Wikipedia by a team led by Steven Skiena, and is described in *Name-ethnicity classification from open sources* (see [Citation](#citation)).
 
-```
-@inproceedings{ambekar2009name, title={Name-ethnicity classification from open sources}, author={Ambekar, Anurag and Ward, Charles and Mohammed, Jahangir and Male, Swapna and Skiena, Steven}, booktitle={Proceedings of the 15th ACM SIGKDD international conference on Knowledge Discovery and Data Mining}, pages={49--58}, year={2009}, organization={ACM} }
-```
+The labels are those of the original dataset:
 
-Ethnicity labels:
-```
-0	Asian,GreaterEastAsian,EastAsian
-1	Asian,GreaterEastAsian,Japanese
-2	Asian,IndianSubContinent
-3	GreaterAfrican,Africans
-4	GreaterAfrican,Muslim
-5	GreaterEuropean,British
-6	GreaterEuropean,EastEuropean
-7	GreaterEuropean,Jewish
-8	GreaterEuropean,WestEuropean,French
-9	GreaterEuropean,WestEuropean,Germanic
-10	GreaterEuropean,WestEuropean,Hispanic
-11	GreaterEuropean,WestEuropean,Italian
-12	GreaterEuropean,WestEuropean,Nordic
-```
+| Class | Label |
+| --- | --- |
+| 0 | Asian, GreaterEastAsian, EastAsian |
+| 1 | Asian, GreaterEastAsian, Japanese |
+| 2 | Asian, IndianSubContinent |
+| 3 | GreaterAfrican, Africans |
+| 4 | GreaterAfrican, Muslim |
+| 5 | GreaterEuropean, British |
+| 6 | GreaterEuropean, EastEuropean |
+| 7 | GreaterEuropean, Jewish |
+| 8 | GreaterEuropean, WestEuropean, French |
+| 9 | GreaterEuropean, WestEuropean, Germanic |
+| 10 | GreaterEuropean, WestEuropean, Hispanic |
+| 11 | GreaterEuropean, WestEuropean, Italian |
+| 12 | GreaterEuropean, WestEuropean, Nordic |
 
-### Data preprocessing
-The processing follows the following steps:
-1. Merge middle names and first names into one column
-2. Merge first and last names into one column in order to have a single string for each name. e.g. "John" "Smith" becomes "John Smith"
-3. For a fixed N (e.g. 2), create a list of all N-grams for each name. e.g. "John Smith" becomes ["Jo", "oh", "hn", "n ", " S", "Sm", "mi", "it", "th"]
-4. For each N-gram, count the number of occurrences in the dataset. e.g. "Jo" appears 100 times in the dataset and create a dictionary with the N-grams as keys and the counts as values.
+### Preprocessing
+
+1. Join first, middle and last names into one string, for example `"John Smith"`.
+2. Split the string into n-grams. With N = 2, `"John Smith"` becomes `["Jo", "oh", "hn", "n ", " S", "Sm", "mi", "it", "th"]`.
+3. Count how often each n-gram appears in the dataset, and build a vocabulary from the counts.
 
 ## Model
-The model is a bidirectional LSTM with 1 layer. The input is a sequence of N-grams and the output is a probability distribution over the 13 classes. The model is trained using the Adam optimizer and the categorical cross-entropy loss function.
 
-Example of a bigram model:
+The network is a bidirectional LSTM with one layer. The input is the sequence of n-grams, and the output is a probability for each of the 13 classes. It is trained with Adam and the categorical cross-entropy loss.
+
 <p align="center">
-  <img src="imgs/net.png" width="450" >
+  <img src="imgs/net.png" alt="Bidirectional LSTM applied to the bigrams of a name" width="450" />
 </p>
 
 ## Results
-We train the models for a few epochs, mostly for the purpose of testing the learning strategy and avoiding overfitting. The results are not very good, but training for more epochs or with a larger dataset might improve the results.
 
-### Bigrams 
-Results on the test set for a bigram model (N=2) are shown below. 
+The models were trained for only a few epochs, mainly to test the approach. More training or more data could improve them.
 
-**Accuracy**: 0.72
+**Bigrams (N = 2)**
 
-<img src="imgs/2gram.png" width="700">
+<p align="center">
+  <img src="imgs/2gram.png" alt="Test results of the bigram model" width="700" />
+</p>
 
+**Single characters (N = 1)**
 
-### Character-level model
-Results on the test set for a character-level model (N=1) are shown below.
+<p align="center">
+  <img src="imgs/char.png" alt="Test results of the character model" width="700" />
+</p>
 
-**Accuracy**: 0.72
+## Citation
 
-<img src="imgs/char.png" width="700">
+If you use the data, please cite:
+
+```bibtex
+@inproceedings{ambekar2009name,
+  title        = {Name-ethnicity classification from open sources},
+  author       = {Ambekar, Anurag and Ward, Charles and Mohammed, Jahangir and Male, Swapna and Skiena, Steven},
+  booktitle    = {Proceedings of the 15th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages        = {49--58},
+  year         = {2009},
+  organization = {ACM}
+}
+```
+
+## License
+
+Released under the [MIT License](LICENSE).
