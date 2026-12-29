@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Cover: name tags connected to different places on a globe" width="100%" />
+  <img src="assets/cover.png" alt="The surname galilei split into bigrams, with arrows through them in both directions" width="100%" />
 </p>
 
 # Name origin classification
